@@ -128,7 +128,7 @@ Enable Pages in repository Settings → Pages, select **GitHub Actions** as Sour
 
 ```bash
 python -m unittest discover -s tests -v
-npm install
+npm ci
 npx playwright install chromium
 python -m http.server 8000 --directory docs &
 npm test

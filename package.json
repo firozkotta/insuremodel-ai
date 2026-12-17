@@ -1,0 +1,7 @@
+{
+  "name": "insuremodel-ai",
+  "private": true,
+  "description": "Independent insurance ML portfolio and UI smoke tests",
+  "scripts": {"test": "node tests/smoke.cjs"},
+  "devDependencies": {"playwright": "1.62.1"}
+}

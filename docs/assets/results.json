@@ -1,0 +1,1045 @@
+{
+  "schema_version": 1,
+  "run_id": "freq-0c9cbec030-20261217T101505Z",
+  "generated_at": "2026-12-17T10:15:05.164412+00:00",
+  "dataset": {
+    "name": "French motor third-party liability frequency",
+    "source": "OpenML dataset 41214, freMTPL2freq v1",
+    "openml_id": 41214,
+    "url": "https://www.openml.org/d/41214",
+    "attribution": "Dutang and Charpentier, CASdatasets",
+    "input_sha256": null,
+    "canonical_row_hash": "0c9cbec030f0fa438eaa67ae6d74407ff00ab7963c965de65e28f9729812cc4c",
+    "raw_rows": 678013,
+    "valid_rows": 678013,
+    "invalid_rows": 0,
+    "duplicate_policy_rows": 0,
+    "claim_count": 36102,
+    "exposure_years": 358499.4454629838,
+    "nonzero_claim_policies": 34060
+  },
+  "environment": {
+    "python": "3.12.16",
+    "scikit_learn": "1.8.0",
+    "numpy": "2.3.5",
+    "interpret_core": "0.7.3",
+    "git_commit": null
+  },
+  "split": {
+    "seed": 42,
+    "train": 406807,
+    "validation": 135603,
+    "test": 135603,
+    "method": "60/20/20 seeded policy-disjoint, claim-presence-stratified; no dates available for temporal backtesting"
+  },
+  "model_features": [
+    "VehPower",
+    "VehAge",
+    "BonusMalus",
+    "VehBrand",
+    "VehGas"
+  ],
+  "audit_only_features": [
+    "DrivAge",
+    "Region",
+    "Area",
+    "Density"
+  ],
+  "models": [
+    {
+      "id": "boost",
+      "name": "Gradient boosted trees",
+      "validation": {
+        "poisson_deviance": 0.578194033450103,
+        "weighted_mae": 0.18317290595934357,
+        "actual_rate": 0.10112389684663627,
+        "predicted_rate": 0.1003528171447581,
+        "observed_expected": 1.007683687651398,
+        "expected_claims": 7188.763784480372,
+        "actual_claims": 7244,
+        "exposure_years": 71634.89764428476,
+        "rows": 135603
+      },
+      "test": {
+        "poisson_deviance": 0.5789895170014133,
+        "weighted_mae": 0.1832797669970005,
+        "actual_rate": 0.10062869058992321,
+        "predicted_rate": 0.10085798507273017,
+        "observed_expected": 0.9977265609397054,
+        "expected_claims": 7230.437960081486,
+        "actual_claims": 7214,
+        "exposure_years": 71689.29614117823,
+        "rows": 135603
+      }
+    },
+    {
+      "id": "ebm",
+      "name": "Explainable Boosting Machine",
+      "validation": {
+        "poisson_deviance": 0.6037241029876862,
+        "weighted_mae": 0.1875049083964362,
+        "actual_rate": 0.10112389684663627,
+        "predicted_rate": 0.10070532871909037,
+        "observed_expected": 1.0041563652377667,
+        "expected_claims": 7214.01591502609,
+        "actual_claims": 7244,
+        "exposure_years": 71634.89764428476,
+        "rows": 135603
+      },
+      "test": {
+        "poisson_deviance": 0.6027964810740845,
+        "weighted_mae": 0.18712807016338348,
+        "actual_rate": 0.10062869058992321,
+        "predicted_rate": 0.10082638928610671,
+        "observed_expected": 0.9980392167409416,
+        "expected_claims": 7228.172880377424,
+        "actual_claims": 7214,
+        "exposure_years": 71689.29614117823,
+        "rows": 135603
+      }
+    },
+    {
+      "id": "glm",
+      "name": "Poisson GLM",
+      "validation": {
+        "poisson_deviance": 0.6099674402620848,
+        "weighted_mae": 0.1877211741769111,
+        "actual_rate": 0.10112389684663627,
+        "predicted_rate": 0.10066184656388798,
+        "observed_expected": 1.0045901232544452,
+        "expected_claims": 7210.901075288813,
+        "actual_claims": 7244,
+        "exposure_years": 71634.89764428476,
+        "rows": 135603
+      },
+      "test": {
+        "poisson_deviance": 0.6085087650293927,
+        "weighted_mae": 0.18729507179089722,
+        "actual_rate": 0.10062869058992321,
+        "predicted_rate": 0.10083526573118139,
+        "observed_expected": 0.9979513601738415,
+        "expected_claims": 7228.809226477063,
+        "actual_claims": 7214,
+        "exposure_years": 71689.29614117823,
+        "rows": 135603
+      }
+    },
+    {
+      "id": "gam",
+      "name": "Additive binned GAM",
+      "validation": {
+        "poisson_deviance": 0.6103752757775137,
+        "weighted_mae": 0.18784581038294657,
+        "actual_rate": 0.10112389684663627,
+        "predicted_rate": 0.10074996639176795,
+        "observed_expected": 1.0037114697727472,
+        "expected_claims": 7217.213530139426,
+        "actual_claims": 7244,
+        "exposure_years": 71634.89764428476,
+        "rows": 135603
+      },
+      "test": {
+        "poisson_deviance": 0.6086209224961474,
+        "weighted_mae": 0.18745495768733775,
+        "actual_rate": 0.10062869058992321,
+        "predicted_rate": 0.1009260262023418,
+        "observed_expected": 0.9970539252994816,
+        "expected_claims": 7235.3157807719945,
+        "actual_claims": 7214,
+        "exposure_years": 71689.29614117823,
+        "rows": 135603
+      }
+    },
+    {
+      "id": "constant",
+      "name": "Portfolio mean",
+      "validation": {
+        "poisson_deviance": 0.6264682651842944,
+        "weighted_mae": 0.18936777520041842,
+        "actual_rate": 0.10112389684663627,
+        "predicted_rate": 0.10058777592340158,
+        "observed_expected": 1.0053298814723068,
+        "expected_claims": 7205.595032539124,
+        "actual_claims": 7244,
+        "exposure_years": 71634.89764428476,
+        "rows": 135603
+      },
+      "test": {
+        "poisson_deviance": 0.6271413728913368,
+        "weighted_mae": 0.18893906728603488,
+        "actual_rate": 0.10062869058992321,
+        "predicted_rate": 0.10058777592340161,
+        "observed_expected": 1.0004067558522494,
+        "expected_claims": 7211.066856355215,
+        "actual_claims": 7214,
+        "exposure_years": 71689.29614117823,
+        "rows": 135603
+      }
+    }
+  ],
+  "validation_champion": "boost",
+  "review_model": "gam",
+  "review_base": {
+    "poisson_deviance": 0.6103752757775137,
+    "weighted_mae": 0.18784581038294657,
+    "actual_rate": 0.10112389684663627,
+    "predicted_rate": 0.10074996639176795,
+    "observed_expected": 1.0037114697727472,
+    "expected_claims": 7217.213530139426,
+    "actual_claims": 7244,
+    "exposure_years": 71634.89764428476,
+    "rows": 135603
+  },
+  "review_terms": [
+    {
+      "feature": "VehPower",
+      "label": "Vehicle power",
+      "bins": [
+        {
+          "bin": "≤5",
+          "rate_factor": 0.9686802956787356,
+          "rows": 48188,
+          "exposure_years": 25701.874013024928,
+          "observed_claims": 2617,
+          "expected_claims": 2603.330205902197,
+          "deviance_sum": 15931.21255955116
+        },
+        {
+          "bin": "6–7",
+          "rate_factor": 1.0265304619292814,
+          "rows": 58797,
+          "exposure_years": 31975.026963844597,
+          "observed_claims": 3213,
+          "expected_claims": 3194.243621933035,
+          "deviance_sum": 19103.30330381864
+        },
+        {
+          "bin": "8–9",
+          "rate_factor": 0.9581540088931199,
+          "rows": 15318,
+          "exposure_years": 7584.779861516581,
+          "observed_claims": 715,
+          "expected_claims": 722.3450716649995,
+          "deviance_sum": 4413.290014813319
+        },
+        {
+          "bin": "10–11",
+          "rate_factor": 1.1068347020844402,
+          "rows": 9999,
+          "exposure_years": 4816.088529830077,
+          "observed_claims": 540,
+          "expected_claims": 549.3644481599507,
+          "deviance_sum": 3249.169619547578
+        },
+        {
+          "bin": "12+",
+          "rate_factor": 0.8885295009185575,
+          "rows": 3301,
+          "exposure_years": 1557.1282760685679,
+          "observed_claims": 159,
+          "expected_claims": 147.93018247924397,
+          "deviance_sum": 1027.1949071935894
+        }
+      ]
+    },
+    {
+      "feature": "VehAge",
+      "label": "Vehicle age",
+      "bins": [
+        {
+          "bin": "0–2",
+          "rate_factor": 1.3846722068231403,
+          "rows": 37548,
+          "exposure_years": 15768.501547271502,
+          "observed_claims": 2131,
+          "expected_claims": 2200.1247482225817,
+          "deviance_sum": 13459.919173268197
+        },
+        {
+          "bin": "3–5",
+          "rate_factor": 0.9657188835048299,
+          "rows": 26639,
+          "exposure_years": 14527.491104124561,
+          "observed_claims": 1391,
+          "expected_claims": 1357.03672058878,
+          "deviance_sum": 8182.544849386426
+        },
+        {
+          "bin": "6–10",
+          "rate_factor": 1.0182725442455536,
+          "rows": 34299,
+          "exposure_years": 19704.91919529905,
+          "observed_claims": 1964,
+          "expected_claims": 1957.6113886824937,
+          "deviance_sum": 11382.335089803906
+        },
+        {
+          "bin": "11–15",
+          "rate_factor": 0.8512658671261776,
+          "rows": 26688,
+          "exposure_years": 15518.002904409012,
+          "observed_claims": 1340,
+          "expected_claims": 1303.2556403580334,
+          "deviance_sum": 7989.166752551488
+        },
+        {
+          "bin": "16–25",
+          "rate_factor": 0.672570020540005,
+          "rows": 9932,
+          "exposure_years": 5802.4973590837635,
+          "observed_claims": 402,
+          "expected_claims": 383.4730148364353,
+          "deviance_sum": 2598.1966267633475
+        },
+        {
+          "bin": "26+",
+          "rate_factor": 0.560127648139417,
+          "rows": 497,
+          "exposure_years": 313.48553409686355,
+          "observed_claims": 16,
+          "expected_claims": 15.712017451102291,
+          "deviance_sum": 112.0079131509205
+        }
+      ]
+    },
+    {
+      "feature": "BonusMalus",
+      "label": "Prior bonus/malus",
+      "bins": [
+        {
+          "bin": "50",
+          "rate_factor": 0.8290689737391068,
+          "rows": 76799,
+          "exposure_years": 44997.13009356988,
+          "observed_claims": 3668,
+          "expected_claims": 3585.3257723631214,
+          "deviance_sum": 23767.068079839933
+        },
+        {
+          "bin": "51–70",
+          "rate_factor": 1.1721796187997036,
+          "rows": 30218,
+          "exposure_years": 14866.65410210345,
+          "observed_claims": 1624,
+          "expected_claims": 1664.9537099451254,
+          "deviance_sum": 9538.015197488183
+        },
+        {
+          "bin": "71–90",
+          "rate_factor": 1.4035778792514872,
+          "rows": 19508,
+          "exposure_years": 8357.39963170896,
+          "observed_claims": 1124,
+          "expected_claims": 1112.2223523641683,
+          "deviance_sum": 6485.285027817106
+        },
+        {
+          "bin": "91–100",
+          "rate_factor": 2.326168507502505,
+          "rows": 7507,
+          "exposure_years": 2676.4361284527286,
+          "observed_claims": 573,
+          "expected_claims": 588.7349400004382,
+          "deviance_sum": 3038.160548339829
+        },
+        {
+          "bin": "101–125",
+          "rate_factor": 3.8869024802460017,
+          "rows": 1414,
+          "exposure_years": 662.1367594879857,
+          "observed_claims": 223,
+          "expected_claims": 245.19379868095564,
+          "deviance_sum": 796.3503272182329
+        },
+        {
+          "bin": "126–150",
+          "rate_factor": 2.992694884136107,
+          "rows": 123,
+          "exposure_years": 60.02092896174864,
+          "observed_claims": 26,
+          "expected_claims": 17.013317402522105,
+          "deviance_sum": 80.0072269612323
+        }
+      ]
+    },
+    {
+      "feature": "VehBrand",
+      "label": "Vehicle brand",
+      "bins": [
+        {
+          "bin": "B1",
+          "rate_factor": 0.9751519330279941,
+          "rows": 32689,
+          "exposure_years": 19179.638081443223,
+          "observed_claims": 1758,
+          "expected_claims": 1749.3941640776275,
+          "deviance_sum": 10350.80056825637
+        },
+        {
+          "bin": "B10",
+          "rate_factor": 1.0610987894740072,
+          "rows": 3450,
+          "exposure_years": 1858.6042413354294,
+          "observed_claims": 184,
+          "expected_claims": 174.05776053218906,
+          "deviance_sum": 1066.586375237095
+        },
+        {
+          "bin": "B11",
+          "rate_factor": 1.108290392222737,
+          "rows": 2705,
+          "exposure_years": 1382.487987124785,
+          "observed_claims": 135,
+          "expected_claims": 148.95224164281956,
+          "deviance_sum": 787.480569117246
+        },
+        {
+          "bin": "B12",
+          "rate_factor": 1.1313409540806572,
+          "rows": 32973,
+          "exposure_years": 12868.225519125685,
+          "observed_claims": 1754,
+          "expected_claims": 1759.5998723900045,
+          "deviance_sum": 11689.186622622983
+        },
+        {
+          "bin": "B13",
+          "rate_factor": 1.0885761455430711,
+          "rows": 2447,
+          "exposure_years": 1325.9595066996035,
+          "observed_claims": 130,
+          "expected_claims": 136.2620842773831,
+          "deviance_sum": 752.9347958284186
+        },
+        {
+          "bin": "B14",
+          "rate_factor": 0.8565466925934218,
+          "rows": 786,
+          "exposure_years": 445.435579010405,
+          "observed_claims": 31,
+          "expected_claims": 33.30229494513929,
+          "deviance_sum": 190.00484875979242
+        },
+        {
+          "bin": "B2",
+          "rate_factor": 0.953624820182776,
+          "rows": 32117,
+          "exposure_years": 19004.808570252266,
+          "observed_claims": 1755,
+          "expected_claims": 1698.2141416736918,
+          "deviance_sum": 10130.466052999553
+        },
+        {
+          "bin": "B3",
+          "rate_factor": 0.9764980030616125,
+          "rows": 10640,
+          "exposure_years": 5662.521037502807,
+          "observed_claims": 537,
+          "expected_claims": 565.5544851950406,
+          "deviance_sum": 3211.8668057024506
+        },
+        {
+          "bin": "B4",
+          "rate_factor": 0.9279768690966448,
+          "rows": 5086,
+          "exposure_years": 2779.6465573770492,
+          "observed_claims": 253,
+          "expected_claims": 262.59065874497276,
+          "deviance_sum": 1512.262927193894
+        },
+        {
+          "bin": "B5",
+          "rate_factor": 1.0247767819004108,
+          "rows": 7015,
+          "exposure_years": 4043.6825001871402,
+          "observed_claims": 401,
+          "expected_claims": 405.19232106970395,
+          "deviance_sum": 2265.3766474067315
+        },
+        {
+          "bin": "B6",
+          "rate_factor": 0.9205188912880883,
+          "rows": 5695,
+          "exposure_years": 3083.8880642263643,
+          "observed_claims": 306,
+          "expected_claims": 284.09350559085493,
+          "deviance_sum": 1767.2041917997512
+        }
+      ]
+    },
+    {
+      "feature": "VehGas",
+      "label": "Fuel type",
+      "bins": [
+        {
+          "bin": "'Diesel'",
+          "rate_factor": 0.9522828099984062,
+          "rows": 66389,
+          "exposure_years": 34037.943991316715,
+          "observed_claims": 3296,
+          "expected_claims": 3338.9684813997983,
+          "deviance_sum": 19886.76421877145
+        },
+        {
+          "bin": "'Regular'",
+          "rate_factor": 1.045259186682815,
+          "rows": 69214,
+          "exposure_years": 37596.95365296803,
+          "observed_claims": 3948,
+          "expected_claims": 3878.245048739628,
+          "deviance_sum": 23837.406186152835
+        }
+      ]
+    }
+  ],
+  "calibration": [
+    {
+      "group": "Decile 1",
+      "rows": 13561,
+      "exposure_years": 9049.78881877386,
+      "claims": 481,
+      "expected_claims": 513.7984855026298,
+      "actual_rate": 0.053150411532494723,
+      "predicted_rate": 0.056774638148102484,
+      "observed_expected": 0.9361646901887143,
+      "low_claim_count": false
+    },
+    {
+      "group": "Decile 2",
+      "rows": 13560,
+      "exposure_years": 8921.366305112657,
+      "claims": 682,
+      "expected_claims": 607.5439649268421,
+      "actual_rate": 0.07644568967078053,
+      "predicted_rate": 0.06809987889171985,
+      "observed_expected": 1.1225525054505703,
+      "low_claim_count": false
+    },
+    {
+      "group": "Decile 3",
+      "rows": 13560,
+      "exposure_years": 8975.448895875441,
+      "claims": 619,
+      "expected_claims": 666.3904551184296,
+      "actual_rate": 0.06896590991504102,
+      "predicted_rate": 0.07424591937954894,
+      "observed_expected": 0.9288848530851069,
+      "low_claim_count": false
+    },
+    {
+      "group": "Decile 4",
+      "rows": 13561,
+      "exposure_years": 8069.160716370986,
+      "claims": 615,
+      "expected_claims": 656.4907951771031,
+      "actual_rate": 0.07621610494785006,
+      "predicted_rate": 0.08135800218295224,
+      "observed_expected": 0.9367991212033521,
+      "low_claim_count": false
+    },
+    {
+      "group": "Decile 5",
+      "rows": 13560,
+      "exposure_years": 7037.847595628416,
+      "claims": 610,
+      "expected_claims": 653.8434785505046,
+      "actual_rate": 0.08667422698651556,
+      "predicted_rate": 0.09290389848121205,
+      "observed_expected": 0.9329449937350441,
+      "low_claim_count": false
+    },
+    {
+      "group": "Decile 6",
+      "rows": 13560,
+      "exposure_years": 7117.826775956284,
+      "claims": 728,
+      "expected_claims": 733.6865511454898,
+      "actual_rate": 0.1022784092553577,
+      "predicted_rate": 0.10307732602089331,
+      "observed_expected": 0.992249345259755,
+      "low_claim_count": false
+    },
+    {
+      "group": "Decile 7",
+      "rows": 13561,
+      "exposure_years": 6281.472569054569,
+      "claims": 665,
+      "expected_claims": 707.2281339710864,
+      "actual_rate": 0.10586689549136881,
+      "predicted_rate": 0.11258954428221471,
+      "observed_expected": 0.9402906474690488,
+      "low_claim_count": false
+    },
+    {
+      "group": "Decile 8",
+      "rows": 13560,
+      "exposure_years": 5611.5102627442175,
+      "claims": 870,
+      "expected_claims": 694.1969382009797,
+      "actual_rate": 0.1550384761435936,
+      "predicted_rate": 0.12370946602554979,
+      "observed_expected": 1.2532466683800365,
+      "low_claim_count": false
+    },
+    {
+      "group": "Decile 9",
+      "rows": 13560,
+      "exposure_years": 5525.98663373007,
+      "claims": 740,
+      "expected_claims": 814.4159236538779,
+      "actual_rate": 0.13391273795038047,
+      "predicted_rate": 0.1473792786038903,
+      "observed_expected": 0.9086266347543761,
+      "low_claim_count": false
+    },
+    {
+      "group": "Decile 10",
+      "rows": 13560,
+      "exposure_years": 5098.887567931732,
+      "claims": 1204,
+      "expected_claims": 1187.7210545250518,
+      "actual_rate": 0.23612993696356008,
+      "predicted_rate": 0.2329372904778186,
+      "observed_expected": 1.013706034268676,
+      "low_claim_count": false
+    }
+  ],
+  "cohorts": {
+    "Driver age (audit only)": [
+      {
+        "group": "18–25",
+        "rows": 7776,
+        "exposure_years": 3241.2238371135563,
+        "claims": 579,
+        "expected_claims": 546.9461534334012,
+        "actual_rate": 0.17863622788718703,
+        "predicted_rate": 0.16874680087521488,
+        "observed_expected": 1.0586051229456208,
+        "low_claim_count": false
+      },
+      {
+        "group": "26–35",
+        "rows": 29952,
+        "exposure_years": 13832.182201512089,
+        "claims": 1297,
+        "expected_claims": 1686.4544261634078,
+        "actual_rate": 0.09376683889098976,
+        "predicted_rate": 0.12192251385895207,
+        "observed_expected": 0.7690691072812472,
+        "low_claim_count": false
+      },
+      {
+        "group": "36–45",
+        "rows": 33966,
+        "exposure_years": 17584.507636050603,
+        "claims": 1650,
+        "expected_claims": 1698.5957027474165,
+        "actual_rate": 0.09383259595038523,
+        "predicted_rate": 0.09659614803573272,
+        "observed_expected": 0.9713906595496417,
+        "low_claim_count": false
+      },
+      {
+        "group": "46–55",
+        "rows": 32553,
+        "exposure_years": 17994.795387379294,
+        "claims": 1885,
+        "expected_claims": 1612.301114837739,
+        "actual_rate": 0.10475251090223847,
+        "predicted_rate": 0.08959819103964536,
+        "observed_expected": 1.1691364489254883,
+        "low_claim_count": false
+      },
+      {
+        "group": "56–65",
+        "rows": 17938,
+        "exposure_years": 10226.52831274796,
+        "claims": 950,
+        "expected_claims": 921.3988581797803,
+        "actual_rate": 0.09289565050299328,
+        "predicted_rate": 0.09009889084560625,
+        "observed_expected": 1.0310409998518135,
+        "low_claim_count": false
+      },
+      {
+        "group": "66–75",
+        "rows": 9696,
+        "exposure_years": 6148.603840107793,
+        "claims": 572,
+        "expected_claims": 543.1883659317433,
+        "actual_rate": 0.09302924938321805,
+        "predicted_rate": 0.08834336705651546,
+        "observed_expected": 1.0530416994827116,
+        "low_claim_count": false
+      },
+      {
+        "group": "76+",
+        "rows": 3722,
+        "exposure_years": 2661.454926266936,
+        "claims": 281,
+        "expected_claims": 226.43115947850686,
+        "actual_rate": 0.10558134846722425,
+        "predicted_rate": 0.08507796139764362,
+        "observed_expected": 1.2409952793033014,
+        "low_claim_count": false
+      }
+    ],
+    "Region (audit only)": [
+      {
+        "group": "R11",
+        "rows": 14066,
+        "exposure_years": 6113.500845871697,
+        "claims": 800,
+        "expected_claims": 776.8652780655751,
+        "actual_rate": 0.13085791924609305,
+        "predicted_rate": 0.1270737172777483,
+        "observed_expected": 1.029779580305135,
+        "low_claim_count": false
+      },
+      {
+        "group": "R21",
+        "rows": 587,
+        "exposure_years": 236.6064383561644,
+        "claims": 31,
+        "expected_claims": 30.8022845896514,
+        "actual_rate": 0.13101925803614695,
+        "predicted_rate": 0.13018362815336676,
+        "observed_expected": 1.006418855386299,
+        "low_claim_count": false
+      },
+      {
+        "group": "R22",
+        "rows": 1574,
+        "exposure_years": 716.040405718991,
+        "claims": 78,
+        "expected_claims": 83.36867194867804,
+        "actual_rate": 0.1089324001509085,
+        "predicted_rate": 0.11643012221491304,
+        "observed_expected": 0.9356032449217494,
+        "low_claim_count": false
+      },
+      {
+        "group": "R23",
+        "rows": 1719,
+        "exposure_years": 643.5265229433342,
+        "claims": 54,
+        "expected_claims": 66.811173577384,
+        "actual_rate": 0.0839126253149864,
+        "predicted_rate": 0.10382038843062116,
+        "observed_expected": 0.8082480385927443,
+        "low_claim_count": false
+      },
+      {
+        "group": "R24",
+        "rows": 32149,
+        "exposure_years": 20555.192420839885,
+        "claims": 1876,
+        "expected_claims": 1828.037005269395,
+        "actual_rate": 0.09126647717965496,
+        "predicted_rate": 0.0889331010794158,
+        "observed_expected": 1.0262374309668512,
+        "low_claim_count": false
+      },
+      {
+        "group": "R25",
+        "rows": 2227,
+        "exposure_years": 1346.2422089976794,
+        "claims": 119,
+        "expected_claims": 131.0954388495806,
+        "actual_rate": 0.08839419771914545,
+        "predicted_rate": 0.09737879110712579,
+        "observed_expected": 0.9077356240939934,
+        "low_claim_count": false
+      },
+      {
+        "group": "R26",
+        "rows": 2126,
+        "exposure_years": 1053.0375664346134,
+        "claims": 115,
+        "expected_claims": 113.00345798058395,
+        "actual_rate": 0.10920787981892072,
+        "predicted_rate": 0.10731189615883538,
+        "observed_expected": 1.0176679727779578,
+        "low_claim_count": false
+      },
+      {
+        "group": "R31",
+        "rows": 5400,
+        "exposure_years": 2327.2975162811586,
+        "claims": 219,
+        "expected_claims": 268.3109305086634,
+        "actual_rate": 0.0941005601853368,
+        "predicted_rate": 0.11528862495303287,
+        "observed_expected": 0.8162172133085305,
+        "low_claim_count": false
+      },
+      {
+        "group": "R41",
+        "rows": 2559,
+        "exposure_years": 1586.4629687850888,
+        "claims": 109,
+        "expected_claims": 150.42863491915296,
+        "actual_rate": 0.06870629957626559,
+        "predicted_rate": 0.09482013628994504,
+        "observed_expected": 0.7245960854366688,
+        "low_claim_count": false
+      },
+      {
+        "group": "R42",
+        "rows": 460,
+        "exposure_years": 265.7446350774759,
+        "claims": 27,
+        "expected_claims": 27.90743967973039,
+        "actual_rate": 0.10160129852528668,
+        "predicted_rate": 0.1050160040732118,
+        "observed_expected": 0.9674839508695784,
+        "low_claim_count": true
+      },
+      {
+        "group": "R43",
+        "rows": 258,
+        "exposure_years": 113.97273972602738,
+        "claims": 15,
+        "expected_claims": 13.356613204156728,
+        "actual_rate": 0.1316104187374775,
+        "predicted_rate": 0.1171912971142392,
+        "observed_expected": 1.1230391844642047,
+        "low_claim_count": true
+      },
+      {
+        "group": "R52",
+        "rows": 7839,
+        "exposure_years": 4426.595790104049,
+        "claims": 389,
+        "expected_claims": 419.74861914641696,
+        "actual_rate": 0.0878779130612367,
+        "predicted_rate": 0.09482424848566319,
+        "observed_expected": 0.9267451571158327,
+        "low_claim_count": false
+      },
+      {
+        "group": "R53",
+        "rows": 8446,
+        "exposure_years": 5517.956933153679,
+        "claims": 532,
+        "expected_claims": 509.7666242709428,
+        "actual_rate": 0.09641249586483198,
+        "predicted_rate": 0.09238321908750308,
+        "observed_expected": 1.043614812485723,
+        "low_claim_count": false
+      },
+      {
+        "group": "R54",
+        "rows": 3794,
+        "exposure_years": 2236.4833992065273,
+        "claims": 184,
+        "expected_claims": 211.15784273615995,
+        "actual_rate": 0.08227201689280618,
+        "predicted_rate": 0.09441511741651011,
+        "observed_expected": 0.8713860570639876,
+        "low_claim_count": false
+      },
+      {
+        "group": "R72",
+        "rows": 6132,
+        "exposure_years": 2831.859334531028,
+        "claims": 276,
+        "expected_claims": 293.7757805377726,
+        "actual_rate": 0.09746246808043069,
+        "predicted_rate": 0.10373953852705173,
+        "observed_expected": 0.9394920149467969,
+        "low_claim_count": false
+      },
+      {
+        "group": "R73",
+        "rows": 3508,
+        "exposure_years": 1442.1179848791078,
+        "claims": 132,
+        "expected_claims": 164.29279622189176,
+        "actual_rate": 0.0915320392534079,
+        "predicted_rate": 0.11392465661238138,
+        "observed_expected": 0.8034436264735703,
+        "low_claim_count": false
+      },
+      {
+        "group": "R74",
+        "rows": 918,
+        "exposure_years": 453.9003061606408,
+        "claims": 55,
+        "expected_claims": 45.24745013859932,
+        "actual_rate": 0.12117198259948922,
+        "predicted_rate": 0.09968587710664752,
+        "observed_expected": 1.2155381094741746,
+        "low_claim_count": false
+      },
+      {
+        "group": "R82",
+        "rows": 16909,
+        "exposure_years": 8995.318245377648,
+        "claims": 1022,
+        "expected_claims": 920.2784402639403,
+        "actual_rate": 0.11361465732745664,
+        "predicted_rate": 0.10230637929200964,
+        "observed_expected": 1.1105334595330576,
+        "low_claim_count": false
+      },
+      {
+        "group": "R83",
+        "rows": 1031,
+        "exposure_years": 451.98394266037883,
+        "claims": 30,
+        "expected_claims": 51.357570955475126,
+        "actual_rate": 0.06637403935949562,
+        "predicted_rate": 0.11362698120022652,
+        "observed_expected": 0.584139776120034,
+        "low_claim_count": false
+      },
+      {
+        "group": "R91",
+        "rows": 7152,
+        "exposure_years": 2920.650216333558,
+        "claims": 317,
+        "expected_claims": 318.6053437555009,
+        "actual_rate": 0.10853747505510822,
+        "predicted_rate": 0.10908712791888599,
+        "observed_expected": 0.9949613407716952,
+        "low_claim_count": false
+      },
+      {
+        "group": "R93",
+        "rows": 15851,
+        "exposure_years": 7115.990962646905,
+        "claims": 786,
+        "expected_claims": 766.0211062900088,
+        "actual_rate": 0.1104554522519566,
+        "predicted_rate": 0.10764784698448733,
+        "observed_expected": 1.0260813880269604,
+        "low_claim_count": false
+      },
+      {
+        "group": "R94",
+        "rows": 898,
+        "exposure_years": 338.8147570925968,
+        "claims": 48,
+        "expected_claims": 45.0772778627348,
+        "actual_rate": 0.14167033458605163,
+        "predicted_rate": 0.1330440216050429,
+        "observed_expected": 1.064838035388144,
+        "low_claim_count": false
+      }
+    ],
+    "Vehicle age": [
+      {
+        "group": "0–2",
+        "rows": 37924,
+        "exposure_years": 16014.752517403998,
+        "claims": 2176,
+        "expected_claims": 2237.760964572072,
+        "actual_rate": 0.1358747191150932,
+        "predicted_rate": 0.1397312235790213,
+        "observed_expected": 0.9724005532539608,
+        "low_claim_count": false
+      },
+      {
+        "group": "11–15",
+        "rows": 26624,
+        "exposure_years": 15455.027644284753,
+        "claims": 1363,
+        "expected_claims": 1302.8109237831488,
+        "actual_rate": 0.0881913660312368,
+        "predicted_rate": 0.08429690025594529,
+        "observed_expected": 1.0461993947994173,
+        "low_claim_count": false
+      },
+      {
+        "group": "16–25",
+        "rows": 9831,
+        "exposure_years": 5694.744260797965,
+        "claims": 360,
+        "expected_claims": 379.19339878408266,
+        "actual_rate": 0.06321618382026442,
+        "predicted_rate": 0.06658655444712612,
+        "observed_expected": 0.9493836157337443,
+        "low_claim_count": false
+      },
+      {
+        "group": "26+",
+        "rows": 547,
+        "exposure_years": 367.9327322404372,
+        "claims": 16,
+        "expected_claims": 18.277465490682545,
+        "actual_rate": 0.04348620983670542,
+        "predicted_rate": 0.04967610622568519,
+        "observed_expected": 0.8753948958708992,
+        "low_claim_count": true
+      },
+      {
+        "group": "3–5",
+        "rows": 26351,
+        "exposure_years": 14359.213375252639,
+        "claims": 1339,
+        "expected_claims": 1338.136431817243,
+        "actual_rate": 0.09325023349173829,
+        "predicted_rate": 0.09319009313723632,
+        "observed_expected": 1.000645351372419,
+        "low_claim_count": false
+      },
+      {
+        "group": "6–10",
+        "rows": 34326,
+        "exposure_years": 19797.625611198444,
+        "claims": 1960,
+        "expected_claims": 1959.1365963247652,
+        "actual_rate": 0.0990017711463002,
+        "predicted_rate": 0.09895815967024792,
+        "observed_expected": 1.0004407062156129,
+        "low_claim_count": false
+      }
+    ]
+  },
+  "monitoring": {
+    "method": "Exposure-weighted score-band PSI; non-temporal holdout and simulated older-vehicle mix",
+    "reference": [
+      0.25060795588424073,
+      0.23450316006545313,
+      0.200604336970693,
+      0.16136679120614708,
+      0.1529177558734661
+    ],
+    "holdout": [
+      0.24865916490737358,
+      0.23395055421710545,
+      0.20040932407047043,
+      0.16089127978082787,
+      0.1560896770242227
+    ],
+    "stress": [
+      0.317036052827873,
+      0.22224622501857602,
+      0.1811932947870737,
+      0.13807255157863174,
+      0.14145187578784554
+    ],
+    "holdout_psi": 8.323123900713926e-05,
+    "stress_psi": 0.02277765506496471,
+    "bands": [
+      "Band 1",
+      "Band 2",
+      "Band 3",
+      "Band 4",
+      "Band 5"
+    ]
+  },
+  "limits": [
+    "Historical French motor frequency benchmark; not US claim data and not Chubb data.",
+    "Not a pricing, underwriting, claims adjudication or consumer decision system.",
+    "Exposure-weighted rate estimation; severity and monetary loss are out of scope.",
+    "Group calibration is diagnostic, not a finding of legal fairness. Sparse groups are suppressed.",
+    "Random holdout is not a temporal or external validation. Stress reweighting is simulated.",
+    "An editable additive GAM is retained for review even if another model has better validation deviance.",
+    "Published outputs are aggregates only. No individual policy records or model training data are exported.",
+    "Interactive edits are validation previews, not trained or deployed model changes."
+  ],
+  "model_selection": "Select best validation Poisson deviance for benchmark ranking; distinct reviewable additive model for review. Test metrics reported only after fitting.",
+  "ebm_enabled": true
+}

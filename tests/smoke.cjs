@@ -1,0 +1,46 @@
+const {chromium}=require("playwright");
+const assert=require("node:assert/strict");
+const base=process.env.DEMO_URL||"http://127.0.0.1:8000";
+(async()=>{
+ const browser=await chromium.launch({headless:true,...(process.env.CHROMIUM_EXECUTABLE?{executablePath:process.env.CHROMIUM_EXECUTABLE}:{})});
+ try {
+   const page=await browser.newPage({viewport:{width:1440,height:1000}});
+   const errors=[];page.on("pageerror",err=>errors.push(err.message));
+   await page.goto(base);
+   await page.locator("#content").waitFor({state:"visible"});
+   assert.match(await page.locator("#heroDataset").textContent(),/678,013/);
+   await page.screenshot({path:process.env.SCREENSHOT_DIR?process.env.SCREENSHOT_DIR+"/desktop.png":"/tmp/insuremodel-desktop.png",fullPage:true});
+   await page.locator('nav a[data-nav="experiments"]').click();
+   assert.equal(await page.locator("#modelsTable tbody tr").count(),5);
+   await page.locator('nav a[data-nav="review"]').click();
+   await page.locator("#adjust").fill("0.08");
+   await page.locator("#reason").fill("Research scenario: verify sensitivity to a modest shift.");
+   await page.locator("#stageEdit").click();
+   assert.match(await page.locator("#stageStatus").textContent(),/staged/);
+   await page.locator('nav a[data-nav="governance"]').click();
+   assert.equal(await page.locator("#ledger .entry").count(),1);
+   await page.locator("[data-reviewer]").fill("Test reviewer");
+   await page.locator('[data-decision="Rejected"]').click();
+   assert.match(await page.locator("#ledger").textContent(),/Rejected/);
+   await page.reload();
+   await page.locator("#content").waitFor({state:"visible"});
+   assert.match(await page.locator("#ledger").textContent(),/Rejected/);
+   await page.locator('nav a[data-nav="cohorts"]').click();
+   await page.locator("#cohortSelect").selectOption("Region (audit only)");
+   assert.ok(await page.locator("#cohortTable tbody tr").count()>5);
+   await page.locator('nav a[data-nav="monitoring"]').click();
+   assert.match(await page.locator("#monitorMetrics").textContent(),/Stress PSI/);
+   await page.locator('nav a[data-nav="assistant"]').click();
+   await page.locator('[data-question="What is the best model?"]').click();
+   await page.locator("#assistantAnswer").getByText(/leads on validation Poisson deviance/).waitFor();
+   const downloadPromise=page.waitForEvent("download");
+   await page.locator("#exportReport").click();
+   const file=await downloadPromise;assert.match(file.suggestedFilename(),/insuremodel-freq-/);
+   await page.setViewportSize({width:390,height:844});
+   await page.locator('nav a[data-nav="overview"]').click();await page.waitForTimeout(100);
+   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1),true);
+   await page.screenshot({path:process.env.SCREENSHOT_DIR?process.env.SCREENSHOT_DIR+"/mobile.png":"/tmp/insuremodel-mobile.png",fullPage:true});
+   assert.deepEqual(errors,[]);
+   console.log("PASS: desktop and mobile, model results, editing, review persistence, subgroup audit, monitoring, assistant, export, no uncaught JS errors.");
+ }finally{ await browser.close(); }
+})().catch(e=>{console.error(e);process.exitCode=1});

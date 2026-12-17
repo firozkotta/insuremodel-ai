@@ -1,0 +1,29 @@
+name: Retrain public benchmark
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  train:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      OMP_NUM_THREADS: '2'
+      OPENBLAS_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Reproduce public-data benchmark
+        run: python -m src.train
+      - run: python -m unittest discover -s tests -v
+      - uses: actions/upload-artifact@v4
+        with:
+          name: reviewed-benchmark-results
+          path: docs/assets/results.json
+          if-no-files-found: error
+          retention-days: 30
+      # The new results are intentionally staged as an artifact, not automatically promoted.

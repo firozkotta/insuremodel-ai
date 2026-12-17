@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Independent applied AI research prototype for insurance claim frequency, transparent modeling and governance.">
+<title>InsureModel AI — Insurance model lab</title>
+<link rel="stylesheet" href="assets/style.css">
+<script defer src="assets/app.js"></script>
+</head>
+<body>
+<div class="shell">
+<aside class="sidebar">
+  <a class="brand" href="#overview"><span class="brand-mark">IM</span><span><strong>InsureModel<span class="accent"> AI</span></strong><small>Insurance model lab</small></span></a>
+  <div class="nav-label">MODEL WORKSPACE</div>
+  <nav aria-label="Workspace navigation">
+    <a href="#overview" data-nav="overview" class="active"><span class="nav-icon">▥</span>Overview</a>
+    <a href="#experiments" data-nav="experiments"><span class="nav-icon">≋</span>Experiments</a>
+    <a href="#review" data-nav="review"><span class="nav-icon">◈</span>Model editor</a>
+    <a href="#cohorts" data-nav="cohorts"><span class="nav-icon">◉</span>Subgroup audit</a>
+    <a href="#monitoring" data-nav="monitoring"><span class="nav-icon">⌁</span>Monitoring</a>
+    <a href="#governance" data-nav="governance"><span class="nav-icon">▣</span>Governance<span id="queueCount" class="nav-count">0</span></a>
+    <a href="#assistant" data-nav="assistant"><span class="nav-icon">✦</span>Evidence assistant</a>
+  </nav>
+  <div class="side-bottom">
+    <span class="status-dot"></span><strong>Research environment</strong>
+    <small>Independent portfolio · No production decisions</small>
+    <a class="source-link" href="https://github.com/firozkotta/insuremodel-ai" target="_blank" rel="noopener">Source repository ↗</a>
+  </div>
+</aside>
+<div class="main-shell">
+<header class="topbar">
+  <span class="crumb">Model workspace <span>/</span> <strong id="pageTitle">Overview</strong></span>
+  <div class="top-right"><span class="tag">Aggregate data only</span><button class="outline" id="exportReport">Export report</button></div>
+</header>
+<main id="main">
+<div id="loadState" class="loading" role="status">Loading the versioned benchmark report…</div>
+<div id="content" hidden>
+<section id="overview" class="page active">
+  <div class="hero">
+    <div><p class="eyebrow">APPLIED AI · INSURANCE ANALYTICS</p><h1>Understand risk.<br>Validate the model.</h1>
+      <p>Claim frequency modeling from reproducible experimentation to human-led governance.</p>
+      <a href="#experiments" class="button">Explore model results <span>→</span></a></div>
+    <div class="hero-inset"><div class="hero-inset-top"><span class="status-dot"></span> BENCHMARK EVIDENCE</div><b id="heroDataset">—</b><small>Public motor liability policies</small><div class="hero-rule"></div><span id="heroRun">—</span><small>Policy-disjoint validation and holdout</small></div>
+  </div>
+  <div class="notice"><strong>Research use only.</strong> Historical French insurance data. Not a US pricing, underwriting or claims decision system. Not affiliated with Chubb, Georgia Tech or Microsoft.</div>
+  <div class="metric-grid" id="overviewMetrics"></div>
+  <div class="grid-2">
+    <article class="panel"><div class="panel-title"><div><h2>Model benchmark</h2><p>Validation Poisson deviance · lower is better</p></div><a href="#experiments">View experiments →</a></div><div id="leaderboard"></div></article>
+    <article class="panel"><div class="panel-title"><div><h2>Calibration by risk decile</h2><p>Editable additive model · holdout set</p></div><a href="#cohorts">Audit groups →</a></div><div id="calibrationMini"></div></article>
+  </div>
+  <article class="panel"><div class="panel-title"><div><h2>Model lifecycle</h2><p>Evidence-linked stages; model edits never deploy automatically.</p></div></div>
+    <div class="lifecycle"><div><b>01</b><strong>Data quality</strong><span id="flowData">—</span></div><div><b>02</b><strong>Model fitting</strong><span id="flowModels">—</span></div><div><b>03</b><strong>Independent holdout</strong><span>Measured error & calibration</span></div><div><b>04</b><strong>Human review</strong><span>Scenario testing & decision log</span></div></div>
+  </article>
+</section>
+<section id="experiments" class="page">
+  <div class="section-heading"><div><p class="eyebrow dark">MODEL DEVELOPMENT</p><h1>Model experiments</h1><p>Exposure-adjusted predictions and comparable validation metrics.</p></div><span class="tag">Seed 42 · 60/20/20 split</span></div>
+  <div class="metric-grid" id="experimentMetrics"></div>
+  <article class="panel"><div class="panel-title"><div><h2>Model comparison</h2><p>Validation ranking; untouched holdout reported separately.</p></div><span id="rankingLabel" class="tag"></span></div><div class="scroll-table"><table id="modelsTable"><thead><tr><th>Model</th><th>Validation deviance ↓</th><th>Holdout deviance</th><th>Holdout weighted MAE</th><th>Holdout O/E</th><th>Review</th></tr></thead><tbody></tbody></table></div><p class="footnote">Poisson deviance is normalized by policy-years of exposure. O/E is observed divided by expected claims; 1.0 is aggregate calibration, not proof of fairness.</p></article>
+  <div class="grid-2"><article class="panel"><h2>Training data</h2><div id="dataDetails" class="details"></div></article><article class="panel"><h2>Features and controls</h2><div id="featureDetails"></div><p class="footnote">Age, geography, area and density are excluded from the predictive inputs and remain available only for aggregate auditing. Proxy effects remain possible.</p></article></div>
+</section>
+<section id="review" class="page">
+  <div class="section-heading"><div><p class="eyebrow dark">INTERPRETABLE MACHINE LEARNING</p><h1>Model editor</h1><p>Inspect a learned additive effect and test a single-bin log-rate change on validation aggregates.</p></div><span class="tag">Scenario only</span></div>
+  <div class="grid-2 review-grid">
+    <article class="panel"><h2>Feature effects</h2><p class="sub">Rate factor relative to the feature's exposure-weighted mean. Select a supported bin.</p><label for="featureSelect">Feature</label><select id="featureSelect"></select><div id="effectChart" class="effect-chart"></div><p class="footnote">Effects from the independently fitted binned Poisson GAM; no individual records are shown.</p></article>
+    <article class="panel"><h2>Test a controlled change</h2><div class="field-row"><label for="binSelect">Selected bin</label><select id="binSelect"></select></div><label for="adjust">Log-rate adjustment <output id="adjustValue">0.00</output></label><input type="range" id="adjust" min="-0.5" max="0.5" step="0.01" value="0"><div class="range-label"><span>Decrease</span><span>Increase</span></div><div id="affected" class="notice compact"></div><div id="impactTable"></div><label for="reason">Review rationale</label><textarea id="reason" rows="3" placeholder="Document the business or evidence-based rationale for this proposed change."></textarea><div class="actions"><button id="resetEdit" class="outline">Reset</button><button id="stageEdit" class="button">Stage for review</button></div><p id="stageStatus" role="status" class="footnote"></p></article>
+  </div>
+  <article class="panel"><h2>Review protocol</h2><p>Edits are restricted to a single existing bin. The preview recomputes exact validation deviance from aggregate sufficient statistics; it does not retrain or promote a model. A staged candidate requires independent holdout revalidation before any deployment.</p></article>
+</section>
+<section id="cohorts" class="page">
+  <div class="section-heading"><div><p class="eyebrow dark">RESPONSIBLE AI</p><h1>Subgroup audit</h1><p>Compare observed and expected claim frequency across supported groups.</p></div><span class="tag">Holdout · additive GAM</span></div>
+  <div class="grid-2"><article class="panel"><h2>Observed vs predicted frequency</h2><div class="legend"><span><i class="swatch teal"></i>Observed</span><span><i class="swatch blue"></i>Predicted</span></div><label for="cohortSelect">Audit dimension</label><select id="cohortSelect"></select><div id="cohortChart"></div></article><article class="panel"><h2>Calibration detail</h2><p class="sub">Rates are claims per policy-year. Low claim counts are marked for caution.</p><div class="scroll-table"><table id="cohortTable"><thead><tr><th>Group</th><th>Policies</th><th>Observed</th><th>Expected</th><th>O/E</th></tr></thead><tbody></tbody></table></div></article></div>
+  <div class="notice"><strong>Diagnostic, not a compliance decision.</strong> Group calibration does not establish fairness. Groups with fewer than 100 policies or 40 policy-years are suppressed; small claim counts remain uncertain. No protected-characteristic inference or consumer-level decisions are performed.</div>
+</section>
+<section id="monitoring" class="page">
+  <div class="section-heading"><div><p class="eyebrow dark">MODEL OBSERVABILITY</p><h1>Monitoring & stress tests</h1><p>Reference, holdout and simulated shifts using exposure-weighted prediction bands.</p></div><span class="tag">Non-temporal analysis</span></div>
+  <div id="monitorMetrics" class="metric-grid"></div>
+  <article class="panel"><div class="panel-title"><div><h2>Score distribution</h2><p>Fixed reference bins; each series totals 100% of exposure.</p></div></div><div class="legend"><span><i class="swatch blue"></i>Reference training</span><span><i class="swatch teal"></i>Holdout</span><span><i class="swatch orange"></i>Simulated stress</span></div><div id="monitorChart"></div></article>
+  <article class="panel"><h2>Operational interpretation</h2><p>Population Stability Index (PSI) compares the share of exposure in fixed score bands. The stress test triples the weight of vehicles older than 15 years. This data has no reliable temporal split; no live drift, elapsed SLA or production telemetry is claimed.</p><p class="footnote">The stress scenario is illustrative, calculated from real holdout predictions rather than invented performance metrics.</p></article>
+</section>
+<section id="governance" class="page">
+  <div class="section-heading"><div><p class="eyebrow dark">MODEL RISK MANAGEMENT</p><h1>Governance ledger</h1><p>Track local scenario reviews, rationales and decisions without promoting a model.</p></div><button class="outline" id="exportLedger">Export review ledger</button></div>
+  <div class="grid-2"><article class="panel"><h2>Release readiness</h2><div class="checklist" id="gates"></div></article><article class="panel"><h2>Versioned evidence</h2><div class="details" id="versionInfo"></div><p class="footnote">This browser's ledger uses local storage. It is not authenticated, centrally durable, or an enterprise approval system.</p></article></div>
+  <article class="panel"><h2>Candidate review queue</h2><p class="sub">Stage candidates using the editor, enter a reviewer name and record a decision. Decisions are advisory.</p><div id="ledger"></div></article>
+</section>
+<section id="assistant" class="page">
+  <div class="section-heading"><div><p class="eyebrow dark">EVIDENCE-BASED EXPLANATION</p><h1>Evidence assistant</h1><p>Ask about the benchmark report, selection, calibration or governance boundaries.</p></div><span id="assistantMode" class="tag">Deterministic offline mode</span></div>
+  <article class="panel assistant-panel"><div id="assistantAnswer" class="answer"><h2>Ask about your model evidence</h2><p>Choose an analysis prompt or ask a question. Responses link to the versioned aggregate results and do not make policyholder decisions.</p></div><div class="quick" id="quickPrompts"><button class="outline" data-question="What is the best model?">Best model</button><button class="outline" data-question="Summarize calibration and subgroup audit">Calibration & groups</button><button class="outline" data-question="Explain the limitations">Limitations</button><button class="outline" data-question="Can this model be deployed?">Deployment readiness</button></div><form id="questionForm"><label for="question">Question</label><div class="field-row"><input id="question" type="text" maxlength="500" placeholder="Ask about evaluation, fairness or model editing" required><button type="submit" class="button">Analyze</button></div></form><p id="llmNote" class="footnote">The hosted site uses deterministic evidence summaries, not an LLM. An optional local server can enable a generative explanation mode with a user-configured API key.</p></article>
+</section>
+<footer class="footer">InsureModel AI · independent portfolio prototype · <a href="https://interpret.ml/gam-changer/" target="_blank" rel="noopener">GAM Changer research inspiration</a> · <a href="https://www.openml.org/d/41214" target="_blank" rel="noopener">Dataset source</a></footer>
+</div>
+</main>
+</div>
+</div>
+</body>
+</html>
