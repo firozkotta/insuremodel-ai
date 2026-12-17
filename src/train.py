@@ -9,6 +9,7 @@ import pandas as pd
 import sklearn
 from sklearn.datasets import fetch_openml
 from .modeling import *
+from .analysis import severity_data, loss_analysis, explanations
 
 NAMES={"constant":"Portfolio mean","glm":"Poisson GLM","gam":"Additive binned GAM","boost":"Gradient boosted trees","ebm":"Explainable Boosting Machine"}
 
@@ -38,9 +39,13 @@ def main():
     ref_model="gam"; test_rate=pt[ref_model]; val_rate=pv[ref_model]
     age=pd.cut(test.DrivAge,[-np.inf,25,35,45,55,65,75,np.inf],
             labels=["18–25","26–35","36–45","46–55","56–65","66–75","76+"]).astype(str)
+    extras={}
+    if not args.csv:
+        extras["loss"]=loss_analysis((train,val,test),severity_data(args.cache_dir))
+        extras["shap"]=explanations(models,train,test)
     now=datetime.now(timezone.utc).isoformat()
     run_id=f'freq-{dataset_hash[:10]}-{datetime.fromisoformat(now).strftime("%Y%m%dT%H%M%SZ")}'
-    report={
+    report={**extras,
         "schema_version":1,"run_id":run_id,"generated_at":now,
         "dataset":{"name":"French motor third-party liability frequency","source":source_id,
             "openml_id":41214,"url":"https://www.openml.org/d/41214","attribution":"Dutang and Charpentier, CASdatasets",
@@ -57,7 +62,7 @@ def main():
         "monitoring":monitoring(train,ptr[ref_model],test,test_rate),
         "limits":["Historical French motor frequency benchmark; not US claim data and not Chubb data.",
             "Not a pricing, underwriting, claims adjudication or consumer decision system.",
-            "Exposure-weighted rate estimation; severity and monetary loss are out of scope.",
+            "Loss estimates, when available, cover only reconciled policies and may be selection-biased.",
             "Group calibration is diagnostic, not a finding of legal fairness. Sparse groups are suppressed.",
             "Random holdout is not a temporal or external validation. Stress reweighting is simulated.",
             "An editable additive GAM is retained for review even if another model has better validation deviance.",

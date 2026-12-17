@@ -15,6 +15,8 @@
   <nav aria-label="Workspace navigation">
     <a href="#overview" data-nav="overview" class="active"><span class="nav-icon">▥</span>Overview</a>
     <a href="#experiments" data-nav="experiments"><span class="nav-icon">≋</span>Experiments</a>
+    <a href="#loss" data-nav="loss"><span class="nav-icon">∑</span>Severity & loss</a>
+    <a href="#explain" data-nav="explain"><span class="nav-icon">≡</span>SHAP comparison</a>
     <a href="#review" data-nav="review"><span class="nav-icon">◈</span>Model editor</a>
     <a href="#cohorts" data-nav="cohorts"><span class="nav-icon">◉</span>Subgroup audit</a>
     <a href="#monitoring" data-nav="monitoring"><span class="nav-icon">⌁</span>Monitoring</a>
@@ -38,8 +40,8 @@
 <section id="overview" class="page active">
   <div class="hero">
     <div><p class="eyebrow">APPLIED AI · INSURANCE ANALYTICS</p><h1>Understand risk.<br>Validate the model.</h1>
-      <p>Claim frequency modeling from reproducible experimentation to human-led governance.</p>
-      <a href="#experiments" class="button">Explore model results <span>→</span></a></div>
+      <p>Compare claim frequency models, estimate portfolio loss and review the evidence behind each prediction.</p>
+      <a href="#experiments" class="button">Explore model results <span>→</span></a> <a class="losslink" href="#loss">Explore portfolio loss →</a></div>
     <div class="hero-inset"><div class="hero-inset-top"><span class="status-dot"></span> BENCHMARK EVIDENCE</div><b id="heroDataset">—</b><small>Public motor liability policies</small><div class="hero-rule"></div><span id="heroRun">—</span><small>Policy-disjoint validation and holdout</small></div>
   </div>
   <div class="notice"><strong>Research use only.</strong> Historical French insurance data. Not a US pricing, underwriting or claims decision system. Not affiliated with Chubb, Georgia Tech or Microsoft.</div>
@@ -57,6 +59,21 @@
   <div class="metric-grid" id="experimentMetrics"></div>
   <article class="panel"><div class="panel-title"><div><h2>Model comparison</h2><p>Validation ranking; untouched holdout reported separately.</p></div><span id="rankingLabel" class="tag"></span></div><div class="scroll-table"><table id="modelsTable"><thead><tr><th>Model</th><th>Validation deviance ↓</th><th>Holdout deviance</th><th>Holdout weighted MAE</th><th>Holdout O/E</th><th>Review</th></tr></thead><tbody></tbody></table></div><p class="footnote">Poisson deviance is normalized by policy-years of exposure. O/E is observed divided by expected claims; 1.0 is aggregate calibration, not proof of fairness.</p></article>
   <div class="grid-2"><article class="panel"><h2>Training data</h2><div id="dataDetails" class="details"></div></article><article class="panel"><h2>Features and controls</h2><div id="featureDetails"></div><p class="footnote">Age, geography, area and density are excluded from the predictive inputs and remain available only for aggregate auditing. Proxy effects remain possible.</p></article></div>
+</section>
+<section id="loss" class="page">
+<div class="section-heading"><div><p class="eyebrow dark">PORTFOLIO ECONOMICS</p><h1>Claim severity & loss</h1><p>How well does the combination of claim frequency and average claim size explain total loss?</p></div></div>
+<div id="lossMetrics" class="metric-grid"></div>
+<div class="grid-2"><article class="panel"><h2>Expected and observed loss</h2><p class="sub">Holdout portfolio · source monetary units</p><div id="lossBars"></div>
+<label for="stress">Simulated severity change <output id="stressValue"></output></label>
+<input type="range" min="-30" max="30" value="0" id="stress">
+<div class="range-label"><span>−30%</span><button class="outline" id="clearStress">Reset</button><span>+30%</span></div><div id="stressNote" role="status" class="notice"></div></article>
+<article class="panel"><h2>Matching policies to claims</h2><div class="details" id="reconciliation"></div><p class="footnote">We retain policies whose claim counts match the number of amounts, including zero-claim policies. Exclusions can bias the loss estimate. The original frequency comparison uses all valid policies.</p></article></div>
+<article class="panel"><h2>Severity model selection</h2><p class="sub">Lower validation Gamma deviance selects the model. MAE measures average absolute error per claim.</p><div class="scroll-table" id="severityResults"></div><p id="tail" class="footnote"></p></article>
+</section>
+<section id="explain" class="page">
+<div class="section-heading"><div><p class="eyebrow dark">MODEL INTERPRETATION</p><h1>What drives each prediction?</h1><p>Compare mean absolute SHAP contributions to annual claim frequency, in claims per policy-year.</p></div></div>
+<article class="panel"><h2>Feature importance by model</h2><div id="shapLegend" class="legend"></div><div id="shapChart"></div><p id="shapCaption" class="footnote"></p></article>
+<article class="panel"><h2>How to read the comparison</h2><p>Longer bars mean a feature moves the model’s prediction further on average, in either direction. Compare models on the same rows and scale. Correlated features can share signal, and mixed feature combinations can be unusual. These bars cannot establish causation or fairness.</p></article>
 </section>
 <section id="review" class="page">
   <div class="section-heading"><div><p class="eyebrow dark">INTERPRETABLE MACHINE LEARNING</p><h1>Model editor</h1><p>Inspect a learned additive effect and test a single-bin log-rate change on validation aggregates.</p></div><span class="tag">Scenario only</span></div>
@@ -84,7 +101,7 @@
 </section>
 <section id="assistant" class="page">
   <div class="section-heading"><div><p class="eyebrow dark">EVIDENCE-BASED EXPLANATION</p><h1>Evidence assistant</h1><p>Ask about the benchmark report, selection, calibration or governance boundaries.</p></div><span id="assistantMode" class="tag">Deterministic offline mode</span></div>
-  <article class="panel assistant-panel"><div id="assistantAnswer" class="answer"><h2>Ask about your model evidence</h2><p>Choose an analysis prompt or ask a question. Responses link to the versioned aggregate results and do not make policyholder decisions.</p></div><div class="quick" id="quickPrompts"><button class="outline" data-question="What is the best model?">Best model</button><button class="outline" data-question="Summarize calibration and subgroup audit">Calibration & groups</button><button class="outline" data-question="Explain the limitations">Limitations</button><button class="outline" data-question="Can this model be deployed?">Deployment readiness</button></div><form id="questionForm"><label for="question">Question</label><div class="field-row"><input id="question" type="text" maxlength="500" placeholder="Ask about evaluation, fairness or model editing" required><button type="submit" class="button">Analyze</button></div></form><p id="llmNote" class="footnote">The hosted site uses deterministic evidence summaries, not an LLM. An optional local server can enable a generative explanation mode with a user-configured API key.</p></article>
+  <article class="panel assistant-panel"><div id="deviceOption" hidden><label><input type="checkbox" id="useDevice"> Use the browser’s on-device language model for summaries</label></div><div id="assistantAnswer" class="answer"><h2>Ask about your model evidence</h2><p>Choose an analysis prompt or ask a question. Responses link to the versioned aggregate results and do not make policyholder decisions.</p></div><div class="quick" id="quickPrompts"><button class="outline" data-question="Explain the loss estimate">Portfolio loss</button><button class="outline" data-question="Explain SHAP">SHAP</button><button class="outline" data-question="What is the best model?">Best model</button><button class="outline" data-question="Summarize calibration and subgroup audit">Calibration & groups</button><button class="outline" data-question="Explain the limitations">Limitations</button><button class="outline" data-question="Can this model be deployed?">Deployment readiness</button></div><form id="questionForm"><label for="question">Question</label><div class="field-row"><input id="question" type="text" maxlength="500" placeholder="Ask about evaluation, fairness or model editing" required><button type="submit" class="button">Analyze</button></div></form><p id="llmNote" class="footnote">Default answers use report summaries. Generative summaries are optional on supported browsers with an installed model or through a locally configured API server. Verify generated text against the report.</p></article>
 </section>
 <footer class="footer">InsureModel AI · independent portfolio prototype · <a href="https://interpret.ml/gam-changer/" target="_blank" rel="noopener">GAM Changer research inspiration</a> · <a href="https://www.openml.org/d/41214" target="_blank" rel="noopener">Dataset source</a></footer>
 </div>

@@ -9,7 +9,7 @@ REPORT=ROOT/"docs/assets/results.json"
 
 def evidence():
     r=json.loads(REPORT.read_text())
-    return {k:r[k] for k in ("run_id","dataset","split","models","review_model","cohorts","monitoring","limits","model_selection")}
+    return {k:r[k] for k in ("loss","shap","run_id","dataset","split","models","review_model","cohorts","monitoring","limits","model_selection") if k in r}
 
 class Handler(SimpleHTTPRequestHandler):
     def send_json(self, status, value):

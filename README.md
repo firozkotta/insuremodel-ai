@@ -2,7 +2,15 @@
 
 **Independent insurance ML research and portfolio project** · [Dashboard deployment](https://firozkotta.github.io/insuremodel-ai/) · [Versioned benchmark evidence](docs/assets/results.json)
 
-InsureModel AI explores an end-to-end applied machine learning lifecycle for **motor insurance claim frequency**: public data ingestion, reproducible exposure-adjusted training, model evaluation, interpretable model editing, subgroup diagnostics, monitoring stress tests, and an advisory governance workflow.
+[Three-minute demo](DEMO.md) · [Model cards](MODEL_CARDS.md) · [Loss analysis](https://firozkotta.github.io/insuremodel-ai/#loss) · [SHAP comparison](https://firozkotta.github.io/insuremodel-ai/#explain)
+
+## Can a model predict how many claims arrive and still miss the cost?
+
+**Yes.** On 133,760 reconciled holdout policies the model predicted 5,303 claims against 5,266 observed. The average severity estimate was 2,431 against 1,962 observed. Together those estimates put aggregate loss **24.8% above observed loss** (12.89 million versus 10.33 million in source monetary units).
+
+**Decision — keep the loss model in research.** Investigate large claims and missing amounts before relying on this estimate. The dashboard lets reviewers stress severity, compare explanations across three frequency models and quantify a proposed additive model edit before recording a review.
+
+[![Observed loss, model estimates and claim reconciliation](images/loss.jpg)](https://firozkotta.github.io/insuremodel-ai/#loss)
 
 This project is not affiliated with or endorsed by Chubb, State Farm, MetLife, Georgia Tech, Microsoft Research, or the original research authors. It is not a production pricing, underwriting, claims adjudication or consumer decision system.
 
@@ -18,7 +26,7 @@ The dataset is [freMTPL2freq, OpenML ID 41214](https://www.openml.org/d/41214), 
 
 The current benchmark was empirically trained on real historical data. No synthetic or estimated performance is presented as measured.
 
-**Benchmark run:** `freq-0c9cbec030-20261217T101505Z` · 678,013 valid policies · 358,499.4 policy-years · 36,102 claims.
+**Benchmark run:** `freq-0c9cbec030-20261217T113840Z` · 678,013 valid policies · 358,499.4 policy-years · 36,102 claims.
 Split: 406,807 training / 135,603 validation / 135,603 holdout policies.
 
 | Model | Validation Poisson deviance ↓ | Holdout Poisson deviance ↓ | Holdout O/E |
@@ -31,7 +39,15 @@ Split: 406,807 training / 135,603 validation / 135,603 holdout policies.
 
 Validation leader: **Gradient boosted trees**. Editable quantitative review candidate: **Additive binned GAM**. These are held-out benchmark metrics, not business impact or realized savings.
 
+### What drives the predictions?
+
+Prior bonus/malus had the largest mean absolute SHAP value for all three explained models in the sample. The boosted trees assigned more importance to vehicle age than the GLM did. The chart describes model behavior on 256 policies. It cannot establish causation.
+
+[![Feature contributions for three frequency models](images/shap.jpg)](https://firozkotta.github.io/insuremodel-ai/#explain)
+
 ### Methodology
+
+- The separate loss experiment joins [freMTPL2sev, OpenML 41215](https://www.openml.org/d/41215) by policy ID. It keeps policies with matching counts and preserves split membership. See the [model cards](MODEL_CARDS.md) for exclusions, severity selection and limitations.
 
 - Predict annual claim frequency, y = claim count / observed exposure, with exposure as the weight.
 - Include vehicle power, vehicle age, prior bonus/malus, brand and fuel type as features. Driver age, region, area and density are intentionally held out of model inputs and retained for subgroup diagnostics only. Proxy bias remains possible.
@@ -64,7 +80,7 @@ python -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
 
-# Download public data, fit all five models, and export aggregate results.
+# Download public data, fit frequency and severity models, and export aggregate results.
 python -m src.train
 
 # Execute tests and serve the interactive dashboard.
@@ -74,11 +90,11 @@ python -m src.serve --port 8000
 
 Open http://127.0.0.1:8000/. The committed aggregate report can also be explored immediately with `python -m http.server 8000 --directory docs` without retraining.
 
-Use `--cache-dir data/cache` to configure the OpenML cache (default). A user-provided compatible CSV can be supplied via `--csv` and is clearly marked with its hash. `--no-ebm` is an explicit optional-development mode that records the EBM omission; the full published benchmark includes EBM. Python, NumPy, scikit-learn and InterpretML versions are recorded in the JSON.
+Use `--cache-dir data/cache` to configure the OpenML cache (default). A user-provided compatible CSV can be supplied via `--csv` and is clearly marked with its hash. CSV mode skips the public severity join. `--no-ebm` is an explicit optional-development mode that records the EBM omission; the full published benchmark includes EBM. Python, NumPy, scikit-learn and InterpretML versions are recorded in the JSON.
 
 ### Optional generative evidence assistant
 
-GitHub Pages serves a static, deterministic assistant grounded in the JSON report. It is intentionally labeled **offline/deterministic**, not generative AI.
+GitHub Pages serves a static, deterministic assistant grounded in the JSON report. If a browser reports an on-device language model already available, users can opt into generated summaries. This option does not initiate a model download. Verify generated text against the displayed evidence.
 
 For a locally configured generative mode, set your own OpenAI API key and model in environment variables (do not commit them), then launch the local server:
 
@@ -94,9 +110,16 @@ Open http://127.0.0.1:8000/?assistant=local. The local endpoint sends the aggreg
 
 ```mermaid
 flowchart LR
-  A[OpenML public dataset] --> B[Data checks and policy-disjoint split]
+  A[OpenML 41214 policies] --> B[Data checks and policy-disjoint split]
   B --> C[Train 5 frequency models]
   C --> D[Validation and holdout evaluation]
+  B --> K[Reconcile claim counts within splits]
+  L[OpenML 41215 amounts] --> K
+  K --> M[Refit frequency and compare severity models]
+  M --> N[Holdout aggregate loss]
+  N --> E
+  C --> O[Sampled SHAP for three models]
+  O --> E
   D --> E[Versioned aggregate results.json]
   E --> F[GitHub Pages dashboard]
   F --> G[Controlled scenario editor]
@@ -112,7 +135,7 @@ flowchart LR
 | Governance | Single-bin scenario preview; revision-scoped local browser ledger and JSON export |
 | Monitoring | Score-band PSI and simulated portfolio stress |
 | CI/CD | GitHub Actions Python and browser tests, manual retraining artifact, Pages deployment |
-| GenAI | Optional local API-backed explanations; deterministic public fallback |
+| GenAI | Opt-in on-device summaries, optional local server with API access, deterministic fallback |
 
 ### Deployment
 
@@ -134,15 +157,15 @@ python -m http.server 8000 --directory docs &
 npm test
 ```
 
-Browser tests cover benchmark load, scenario staging and reviewer decisions, local persistence, subgroup views, monitoring, assistant, report export and responsive layout.
+Browser tests cover benchmark load, severity stress, SHAP, scenario staging and reviewer decisions, local persistence, subgroup views, monitoring, assistant, report export and responsive layout.
 
 ## Limitations and responsible use
 
-- Historical French motor data, not a current US or Chubb portfolio. No claims severity/amount estimates, individual premiums, underwriting or adjudication.
+- Historical French motor data, not a current US or Chubb portfolio. No individual premiums, underwriting or adjudication.
 - No date field supports a temporal out-of-sample drift claim; random holdout cannot substitute for temporal, regional or external validation.
 - Model scores and group calibration are analytical diagnostics, not actuarial certification, a compliance determination or proof of equal treatment.
 - The model editor previews one existing bin only. Reviews are browser-local and unverified, not authenticated, enterprise audit records. An independently revalidated model is required before any production consideration.
-- The public assistant is deterministic; optional generative output needs a valid configured model and human verification.
+- The public assistant defaults to deterministic summaries and optional generative output needs a valid configured model and human verification.
 - No individual records, claims files, customer data, job/client materials or credentials are committed.
 
 ## Attribution

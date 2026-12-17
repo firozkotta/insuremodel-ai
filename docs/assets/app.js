@@ -3,7 +3,7 @@ const $=id=>document.getElementById(id);
 const esc=x=>String(x??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const fmt=(n,d=0)=>Number(n).toLocaleString("en-US",{minimumFractionDigits:d,maximumFractionDigits:d});
 const rate=n=>fmt(n,3), pct=n=>fmt(n*100,1)+"%", dev=n=>fmt(n,4);
-const pageNames={overview:"Overview",experiments:"Experiments",review:"Model editor",cohorts:"Subgroup audit",monitoring:"Monitoring",governance:"Governance",assistant:"Evidence assistant"};
+const pageNames={loss:"Severity & loss",explain:"SHAP comparison",overview:"Overview",experiments:"Experiments",review:"Model editor",cohorts:"Subgroup audit",monitoring:"Monitoring",governance:"Governance",assistant:"Evidence assistant"};
 let report, ledger=[], featureIndex=0, candidateCounter=0;
 const storageKey="insuremodel-ledger-v1";
 function displayPage(){
@@ -44,7 +44,10 @@ function init(){
   $("featureDetails").innerHTML='<p class="sub">Model inputs</p><div class="chips">'+report.model_features.map(x=>'<span class="chip">'+esc(names[x]||x)+'</span>').join("")+'</div><p class="sub">Audit-only attributes</p><div class="chips">'+report.audit_only_features.map(x=>'<span class="chip audit">'+esc(names[x]||x)+'</span>').join("")+'</div>';
   $("featureSelect").replaceChildren(...report.review_terms.map((x,i)=>new Option(x.label,String(i))));
   $("cohortSelect").replaceChildren(...Object.keys(report.cohorts).map(x=>new Option(x,x)));
-  loadLedger();renderReview();renderCohorts();renderMonitoring();renderLedger();renderEvidence();
+  if(report.loss&&report.shap){renderLoss();renderShap()}else{
+    for(const id of ["loss","explain"])$(id).textContent="This frequency-only run has no linked severity or SHAP analysis."
+  }
+  detectDevice();loadLedger();renderReview();renderCohorts();renderMonitoring();renderLedger();renderEvidence();
   $("content").hidden=false;$("loadState").hidden=true;displayPage();
 }
 function getTerm(){return report.review_terms[Number($("featureSelect").value)]}
@@ -101,6 +104,8 @@ function stage(){
 }
 function offlineAnswer(question){
  const q=question.toLowerCase(),best=leader(),g=reviewer();
+ if(report.loss && /loss|severity|gamma/.test(q))return lossSummary();
+ if(report.shap && /shap|importance/.test(q))return shapSummary();
  if(/limit|fair|bias|deploy|govern|safe|approval/.test(q)){return "This is a research prototype, not a production underwriting or claims engine. "+report.limits.join("\n• ").replace(/^/,"• ")+"\n\nThe current review gate requires independent candidate revalidation; a local approval is not an operational authorization."}
  if(/calibr|group|age|region|observed|expected/.test(q)){const groups=report.cohorts["Driver age (audit only)"],largest=groups.reduce((a,b)=>Math.abs(1-a.observed_expected)>Math.abs(1-b.observed_expected)?a:b);return "The additive GAM holdout O/E is "+fmt(g.test.observed_expected,3)+" (observed/expected claims). The observed rate is "+rate(g.test.actual_rate)+" versus predicted "+rate(g.test.predicted_rate)+" claims per policy-year.\n\nAmong reported age groups the largest absolute O/E departure from 1.0 is "+largest.group+" (O/E "+fmt(largest.observed_expected,2)+", "+fmt(largest.claims)+" claims). Use uncertainty and cohort size when interpreting this. Calibration is not a finding of legal fairness."}
  if(/edit|scenario|factor/.test(q)){return "The reviewable model is a binned Poisson generalized additive model. A single bin's log-rate is adjusted while all original predictions outside that bin remain unchanged. Aggregate validation Poisson deviance and O/E are recomputed exactly. A candidate is staged with rationale for independent revalidation; the holdout is not interactively edited."}
@@ -114,7 +119,14 @@ async function ask(q){
  if(new URLSearchParams(location.search).get("assistant")==="local"){
    try{const response=await fetch("/api/explain",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({question:q})});if(!response.ok)throw Error("Optional LLM service not available");const result=await response.json();p.textContent=result.answer;$("assistantMode").textContent="Optional local GenAI";$("llmNote").textContent="GenAI output is based on aggregate evidence and may contain errors. Verify it against results.json. No keys or policy records are in the browser."}
    catch{p.textContent=offlineAnswer(q)+"\n\nOptional GenAI endpoint unavailable; showing deterministic evidence summary.";$("assistantMode").textContent="Deterministic fallback";}
- } else p.textContent=offlineAnswer(q);
+ } else {
+   const evidence=offlineAnswer(q);
+   p.textContent=evidence;$("assistantMode").textContent="Deterministic offline mode";
+   if($("useDevice").checked){
+     try{const response=await summarize(evidence);if(p.isConnected){p.textContent="Generated summary\n"+response+"\n\nReport evidence\n"+evidence;$("assistantMode").textContent="On-device GenAI"}}
+     catch{p.textContent=evidence+"\n\nOn-device generation unavailable. Showing report evidence."}
+   }
+ }
  const a=document.createElement("a");a.href="assets/results.json";a.textContent="Inspect benchmark evidence ↗";a.className="evidence-link";a.target="_blank";a.rel="noopener";answer.append(a);
 }
 $("exportReport").addEventListener("click",()=>{if(report)download(report,"insuremodel-"+report.run_id+".json")});
@@ -138,3 +150,42 @@ $("questionForm").addEventListener("submit",e=>{e.preventDefault();const q=$("qu
 fetch("assets/results.json").then(r=>{if(!r.ok)throw Error("Benchmark report unavailable");return r.json()})
 .then(x=>{if(x.schema_version!==1||!Array.isArray(x.models)||!x.models.length)throw Error("Unexpected benchmark schema");report=x;init()})
 .catch(e=>{$("loadState").textContent="Unable to load a benchmark report. Run python -m src.train and serve the docs directory. "+e.message;$("loadState").classList.add("error")});
+
+function lossSummary(){
+ const l=report.loss;
+ return l.selected+" won on validation Gamma deviance. Expected loss was "+fmt(l.expected[l.selected])+" versus "+fmt(l.observed)+" observed in source monetary units ("+pct(l.relative_error)+" signed error). The model expected "+fmt(l.expected_claims,1)+" claims versus "+fmt(l.split_claims[2])+" observed. The implied average amount was "+fmt(l.expected[l.selected]/l.expected_claims)+" versus "+fmt(l.observed_mean)+" observed. Excluding policies with unmatched counts may bias this analysis.";
+}
+function shapSummary(){
+ const s=report.shap;
+ return "Mean absolute SHAP measures prediction movement in claims per policy-year. The leading factor in each model was "+Object.entries(s.models).map(([k,m])=>{
+ const [name,val]=Object.entries(m.importance).sort((a,b)=>b[1]-a[1])[0];return report.models.find(x=>x.id===k).name+" — "+name+" ("+dev(val)+")"}).join(", ")+". These sample estimates describe predictive associations only.";
+}
+function renderLoss(){
+ const l=report.loss,expected=l.expected[l.selected],diff=l.relative_error;
+ $("lossMetrics").innerHTML=metric("Holdout policies",fmt(l.split_policies[2]),fmt(l.exposure)+" policy-years")+metric("Observed claims",fmt(l.split_claims[2]),fmt(l.expected_claims,1)+" expected")+metric("Observed mean severity",fmt(l.observed_mean,2),fmt(expected/l.expected_claims,2)+" implied by model")+metric("Loss estimation error",(diff>=0?"+":"")+pct(diff),diff>0?"Model overestimated loss":"At or below observed loss");
+ $("reconciliation").innerHTML=detail("Source claim amounts",fmt(l.source_claims))+detail("Claims without policy match",fmt(l.unmatched_claims))+detail("Policies with inconsistent counts",fmt(l.mismatched_policies))+detail("Claims on inconsistent policies",fmt(l.source_claims-l.unmatched_claims-l.eligible_claims))+detail("Retained policies",fmt(l.eligible_policies))+detail("Retained claims",fmt(l.eligible_claims))+'<a href="https://www.openml.org/d/41215">Open severity dataset ↗</a>';
+ $("severityResults").innerHTML='<table><thead><tr><th>Model</th><th>Validation deviance</th><th>Holdout deviance</th><th>Holdout MAE</th><th>Expected loss</th></tr></thead><tbody>'+Object.keys(l.validation).map(k=>'<tr><td>'+esc(k)+(k===l.selected?' <b class="best-text">· selected</b>':'')+'</td><td>'+dev(l.validation[k].gamma_deviance)+'</td><td>'+dev(l.test[k].gamma_deviance)+'</td><td>'+fmt(l.test[k].mae,2)+'</td><td>'+fmt(l.expected[k])+'</td></tr>').join("")+'</tbody></table>';
+ $("tail").textContent="The largest claim accounts for "+pct(l.largest_claim_share)+" of observed holdout loss. Both estimates use the same frequency model refitted on reconciled training policies. Amounts use the source dataset’s units.";
+ function scenario(){
+   const delta=Number($("stress").value)/100,total=expected*(1+delta),scale=Math.max(expected*1.3,l.observed);
+   $("stressValue").textContent=pct(delta);
+   $("lossBars").innerHTML=[["Observed",l.observed,"teal"],["Model estimate",expected,"blue"],["Scenario",total,"orange"]].map(([label,v,color])=>'<div class="lossrow"><header><span>'+label+'</span><b>'+fmt(v)+'</b></header><div class="bar-track"><i class="'+color+'" style="width:'+100*v/scale+'%"></i></div></div>').join("");
+   $("stressNote").textContent="Holding claim frequency fixed, this scenario changes estimated loss by "+fmt(total-expected)+" source units. It leaves the benchmark unchanged.";
+ }
+ $("stress").oninput=scenario;$("clearStress").onclick=()=>{$("stress").value=0;scenario()};scenario();
+}
+function renderShap(){
+ const s=report.shap,models=Object.entries(s.models),colors=["teal","blue","orange"];
+ const max=Math.max(...models.flatMap(([,m])=>Object.values(m.importance)));
+ const names=models.map(([k])=>report.models.find(m=>m.id===k).name);
+ $("shapLegend").innerHTML=names.map((name,i)=>'<span><i class="swatch '+colors[i]+'"></i>'+esc(name)+'</span>').join("");
+ $("shapChart").innerHTML=Object.entries(s.models.boost.importance).sort((a,b)=>b[1]-a[1]).map(([name])=>'<div class="shaprow"><strong>'+esc(name)+'</strong><div>'+models.map(([,m],i)=>'<div class="shapline" aria-label="'+esc(names[i])+'"><div class="bar-track"><i class="'+colors[i]+'" style="width:'+100*m.importance[name]/max+'%"></i></div>'+dev(m.importance[name])+'</div>').join("")+'</div></div>').join("");
+ $("shapCaption").textContent="All 32 feature combinations evaluated for "+s.sample+" holdout policies against "+s.background+" training examples. The largest reconstruction error was "+Math.max(...models.map(([,m])=>m.max_residual)).toExponential(2)+".";
+}
+async function detectDevice(){
+ try{if(!location.search.includes("assistant=local") && globalThis.LanguageModel && await LanguageModel.availability()==="available") $("deviceOption").hidden=false}catch{}
+}
+async function summarize(evidence){
+ const session=await LanguageModel.create();
+ try{return await session.prompt("Write a short English summary of this benchmark evidence. Preserve all numbers and caveats. Do not give individual recommendations or add information. Evidence: "+evidence)}finally{session.destroy()}
+}

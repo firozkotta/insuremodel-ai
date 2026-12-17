@@ -1,7 +1,97 @@
 {
+  "loss": {
+    "source_claims": 26639,
+    "unmatched_claims": 195,
+    "mismatched_policies": 9117,
+    "eligible_policies": 668896,
+    "eligible_claims": 26443,
+    "source": "OpenML 41215 v1",
+    "units": "source monetary units",
+    "split_claims": [
+      15876,
+      5301,
+      5266
+    ],
+    "split_policies": [
+      401359,
+      133777,
+      133760
+    ],
+    "validation": {
+      "Mean severity": {
+        "gamma_deviance": 1.5715362780114341,
+        "mae": 2183.9521012470536,
+        "predicted_mean": 2431.3120263290502
+      },
+      "Gamma GLM": {
+        "gamma_deviance": 1.6473171837831626,
+        "mae": 2099.9256777088185,
+        "predicted_mean": 2265.953792837183
+      }
+    },
+    "test": {
+      "Mean severity": {
+        "gamma_deviance": 1.5112553799648303,
+        "mae": 2089.1101415336493,
+        "predicted_mean": 2431.3120263290507
+      },
+      "Gamma GLM": {
+        "gamma_deviance": 1.5731563352539426,
+        "mae": 2010.2133626659947,
+        "predicted_mean": 2289.259223392706
+      }
+    },
+    "selected": "Mean severity",
+    "expected": {
+      "Mean severity": 12892667.976654425,
+      "Gamma GLM": 12002011.511328924
+    },
+    "observed": 10331131.899999999,
+    "exposure": 70766.2740646755,
+    "expected_claims": 5302.761569489133,
+    "observed_mean": 1961.8556589441703,
+    "largest_claim_share": 0.0357300519994329,
+    "relative_error": 0.24794341040737522
+  },
+  "shap": {
+    "sample": 256,
+    "background": 32,
+    "models": {
+      "boost": {
+        "max_residual": 1.1102230246251565e-16,
+        "importance": {
+          "Vehicle power": 0.010832071399400924,
+          "Vehicle age": 0.028403585179854633,
+          "Prior bonus/malus": 0.03102572492795596,
+          "Vehicle brand": 0.015173598419969118,
+          "Fuel type": 0.008740527189843686
+        }
+      },
+      "glm": {
+        "max_residual": 5.551115123125783e-17,
+        "importance": {
+          "Vehicle power": 0.002782362984303699,
+          "Vehicle age": 0.022033374887881145,
+          "Prior bonus/malus": 0.032020679783853964,
+          "Vehicle brand": 0.007031142348998673,
+          "Fuel type": 0.004795277226528279
+        }
+      },
+      "gam": {
+        "max_residual": 2.7755575615628914e-17,
+        "importance": {
+          "Vehicle power": 0.004259241692095335,
+          "Vehicle age": 0.018656137896979612,
+          "Prior bonus/malus": 0.028426631061869528,
+          "Vehicle brand": 0.007925296996113867,
+          "Fuel type": 0.0052656842316010435
+        }
+      }
+    }
+  },
   "schema_version": 1,
-  "run_id": "freq-0c9cbec030-20261217T101505Z",
-  "generated_at": "2026-12-17T10:15:05.164412+00:00",
+  "run_id": "freq-0c9cbec030-20261217T113840Z",
+  "generated_at": "2026-12-17T11:38:40.735715+00:00",
   "dataset": {
     "name": "French motor third-party liability frequency",
     "source": "OpenML dataset 41214, freMTPL2freq v1",
@@ -1033,7 +1123,7 @@
   "limits": [
     "Historical French motor frequency benchmark; not US claim data and not Chubb data.",
     "Not a pricing, underwriting, claims adjudication or consumer decision system.",
-    "Exposure-weighted rate estimation; severity and monetary loss are out of scope.",
+    "Loss estimates, when available, cover only reconciled policies and may be selection-biased.",
     "Group calibration is diagnostic, not a finding of legal fairness. Sparse groups are suppressed.",
     "Random holdout is not a temporal or external validation. Stress reweighting is simulated.",
     "An editable additive GAM is retained for review even if another model has better validation deviance.",
